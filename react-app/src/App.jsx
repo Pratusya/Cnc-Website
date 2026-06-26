@@ -17,15 +17,26 @@ import Footer from "./sections/Footer";
 
 function LoadingScreen({ onComplete }) {
   const { theme } = useTheme();
+  const [progress, setProgress] = useState(0);
+
   useEffect(() => {
-    const t = setTimeout(onComplete, 1600);
-    return () => clearTimeout(t);
+    const interval = setInterval(() => {
+      setProgress((p) => {
+        if (p >= 100) {
+          clearInterval(interval);
+          setTimeout(onComplete, 250);
+          return 100;
+        }
+        return p + Math.floor(Math.random() * 18) + 4;
+      });
+    }, 120);
+    return () => clearInterval(interval);
   }, [onComplete]);
 
   return (
     <motion.div
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.5 }}
+      exit={{ opacity: 0, scale: 1.05 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       style={{
         position: "fixed",
         inset: 0,
@@ -34,66 +45,68 @@ function LoadingScreen({ onComplete }) {
         alignItems: "center",
         justifyContent: "center",
         flexDirection: "column",
-        gap: "1.25rem",
         zIndex: 99999,
-        padding: "1.5rem",
-        textAlign: "center",
+        padding: "2rem",
       }}
     >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9, rotate: -6 }}
-        animate={{ opacity: 1, scale: 1, rotate: 0 }}
-        transition={{ duration: 0.45 }}
-        style={{
-          width: "clamp(96px, 18vw, 140px)",
-          height: "clamp(96px, 18vw, 140px)",
-          position: "relative",
-          display: "grid",
-          placeItems: "center",
-        }}
-      >
-        <img
-          src="/Images/logo-precision-cutting.svg"
-          alt="Gujarat Profil"
-          style={{ width: "72%", height: "72%", objectFit: "contain" }}
+      <div style={{ width: '100%', maxWidth: '300px', display: 'flex', flexDirection: 'column', gap: '1.25rem', alignItems: 'center' }}>
+        <motion.img 
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          src="/Images/logo-precision-cutting.svg" 
+          alt="Gujarat Profil" 
+          style={{ height: '55px', width: 'auto', marginBottom: '1rem', filter: `drop-shadow(0 0 10px ${theme.accentGlow})` }} 
         />
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            borderRadius: "50%",
-            border: `2px solid ${theme.border}`,
-            borderTopColor: theme.accent,
-            animation: "spin 0.9s linear infinite",
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            inset: "12%",
-            borderRadius: "50%",
-            border: `1px dashed ${theme.accentAlt}`,
-            opacity: 0.6,
-            animation: "spin 4s linear infinite reverse",
-          }}
-        />
-      </motion.div>
-      <motion.p
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
-        style={{
-          fontFamily: "'Roboto Mono', monospace",
-          fontSize: "0.68rem",
-          letterSpacing: "0.28em",
-          textTransform: "uppercase",
-          color: theme.textMuted,
-          maxWidth: "22rem",
-          lineHeight: 1.6,
-        }}
-      >
-        Loading the industrial experience
-      </motion.p>
+        
+        <div style={{
+          width: '100%',
+          height: '3px',
+          background: theme.bgCard,
+          position: 'relative',
+          overflow: 'hidden',
+          borderRadius: '2px'
+        }}>
+          <motion.div 
+            initial={{ width: 0 }}
+            animate={{ width: `${progress}%` }}
+            transition={{ ease: "easeOut", duration: 0.2 }}
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              height: '100%',
+              background: theme.lineGradient,
+              boxShadow: `0 0 12px ${theme.accent}`
+            }}
+          />
+        </div>
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', alignItems: 'center' }}>
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            style={{
+              fontFamily: "'Roboto Mono', monospace",
+              fontSize: "0.68rem",
+              letterSpacing: "0.2em",
+              textTransform: "uppercase",
+              color: theme.textSecondary,
+            }}
+          >
+            System Init
+          </motion.div>
+          <motion.div 
+            style={{
+              fontFamily: "'Bebas Neue', sans-serif",
+              fontSize: "1.1rem",
+              color: theme.textPrimary,
+              letterSpacing: "0.05em"
+            }}
+          >
+            {Math.min(progress, 100)}%
+          </motion.div>
+        </div>
+      </div>
     </motion.div>
   );
 }
