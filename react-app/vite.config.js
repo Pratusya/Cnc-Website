@@ -7,4 +7,6 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
+  logLevel: 'error',
+  clearScreen: true,
 })
